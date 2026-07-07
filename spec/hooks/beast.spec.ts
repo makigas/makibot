@@ -1,20 +1,19 @@
-import * as chai from "chai";
+import assert from "node:assert/strict";
+import { describe, it, mock, type Mock } from "node:test";
 import { GuildMember, Message } from "discord.js";
-import "mocha";
-import { assert as sinonAssert, SinonStub, stub } from "sinon";
 
 import MrbeastService from "../../src/hooks/beast";
 
-const expect = chai.expect;
+type AsyncMock = Mock<(...args: unknown[]) => Promise<void>>;
 
 interface FakeMember {
   member: GuildMember;
-  timeout: SinonStub;
+  timeout: AsyncMock;
 }
 
 interface FakeMessage {
   message: Message;
-  deleteMessage: SinonStub;
+  deleteMessage: AsyncMock;
 }
 
 interface FakeMessageOptions {
@@ -28,7 +27,7 @@ interface FakeMessageOptions {
 }
 
 function fakeMember(): FakeMember {
-  const timeout = stub().resolves();
+  const timeout = mock.fn<(...args: unknown[]) => Promise<void>>(async () => undefined);
   const member = {
     disableCommunicationUntil: timeout,
   } as unknown as GuildMember;
@@ -44,7 +43,7 @@ function fakeMessage({
   guildId = "guild-1",
   userId = "user-1",
 }: FakeMessageOptions): FakeMessage {
-  const deleteMessage = stub().resolves();
+  const deleteMessage = mock.fn<(...args: unknown[]) => Promise<void>>(async () => undefined);
   const message = {
     attachments: { size: attachments },
     author: {
@@ -81,10 +80,10 @@ describe("MrbeastService", () => {
 
     await observe(service, messages);
 
-    sinonAssert.calledOnce(timeout);
-    expect(timeout.firstCall.args[1]).to.equal("Spam de adjuntos en varios canales");
+    assert.equal(timeout.mock.callCount(), 1);
+    assert.equal(timeout.mock.calls[0].arguments[1], "Spam de adjuntos en varios canales");
     messages.forEach(({ deleteMessage }) => {
-      sinonAssert.calledOnce(deleteMessage);
+      assert.equal(deleteMessage.mock.callCount(), 1);
     });
   });
 
@@ -98,9 +97,9 @@ describe("MrbeastService", () => {
 
     await observe(service, messages);
 
-    sinonAssert.notCalled(timeout);
+    assert.equal(timeout.mock.callCount(), 0);
     messages.forEach(({ deleteMessage }) => {
-      sinonAssert.notCalled(deleteMessage);
+      assert.equal(deleteMessage.mock.callCount(), 0);
     });
   });
 
@@ -116,7 +115,7 @@ describe("MrbeastService", () => {
 
     await observe(service, messages);
 
-    sinonAssert.notCalled(timeout);
+    assert.equal(timeout.mock.callCount(), 0);
   });
 
   it("resets the burst after a gap longer than two seconds", async () => {
@@ -130,9 +129,9 @@ describe("MrbeastService", () => {
 
     await observe(service, messages);
 
-    sinonAssert.notCalled(timeout);
+    assert.equal(timeout.mock.callCount(), 0);
     messages.forEach(({ deleteMessage }) => {
-      sinonAssert.notCalled(deleteMessage);
+      assert.equal(deleteMessage.mock.callCount(), 0);
     });
   });
 
@@ -163,8 +162,8 @@ describe("MrbeastService", () => {
 
     await observe(service, messages);
 
-    sinonAssert.notCalled(firstMember.timeout);
-    sinonAssert.notCalled(secondMember.timeout);
+    assert.equal(firstMember.timeout.mock.callCount(), 0);
+    assert.equal(secondMember.timeout.mock.callCount(), 0);
   });
 
   it("tracks different guilds independently", async () => {
@@ -194,8 +193,8 @@ describe("MrbeastService", () => {
 
     await observe(service, messages);
 
-    sinonAssert.notCalled(firstMember.timeout);
-    sinonAssert.notCalled(secondMember.timeout);
+    assert.equal(firstMember.timeout.mock.callCount(), 0);
+    assert.equal(secondMember.timeout.mock.callCount(), 0);
   });
 
   it("ignores bots and messages without attachments", async () => {
@@ -209,9 +208,9 @@ describe("MrbeastService", () => {
 
     await observe(service, messages);
 
-    sinonAssert.notCalled(timeout);
+    assert.equal(timeout.mock.callCount(), 0);
     messages.forEach(({ deleteMessage }) => {
-      sinonAssert.notCalled(deleteMessage);
+      assert.equal(deleteMessage.mock.callCount(), 0);
     });
   });
 
@@ -223,13 +222,15 @@ describe("MrbeastService", () => {
       fakeMessage({ channelId: "two", timestamp: 2_000, member }),
       fakeMessage({ channelId: "three", timestamp: 3_000, member }),
     ];
-    messages[0].deleteMessage.rejects(new Error("Already deleted"));
+    messages[0].deleteMessage.mock.mockImplementation(async () => {
+      throw new Error("Already deleted");
+    });
 
     await observe(service, messages);
 
-    sinonAssert.calledOnce(timeout);
+    assert.equal(timeout.mock.callCount(), 1);
     messages.forEach(({ deleteMessage }) => {
-      sinonAssert.calledOnce(deleteMessage);
+      assert.equal(deleteMessage.mock.callCount(), 1);
     });
   });
 });
