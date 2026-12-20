@@ -88,7 +88,7 @@ export class InteractionManager {
   private modalsubmits: Index<ModalInteractionHandler>;
 
   constructor(
-    readonly root: string,
+    root: string,
     private readonly client: Makibot,
   ) {
     this.commands = loadInteractions(path.join(root, "commands"));
