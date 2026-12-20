@@ -115,7 +115,6 @@ export default class MyHook implements Hook {
 Esta es una lista de las funciones y los prototipos de referencia:
 
 - `onMessageCreate(message)`: Se ejecuta cuando se recibe un mensaje nuevo, en un servidor o por mensaje privado. Recibe como parámetro el mensaje.
-- `onMessageUpdate(oldMessage, newMessage)`: Se ejecuta cuando se modifica un mensaje que el bot previamente haya podido ver. Recibe como parámetros el viejo mensaje y el nuevo mensaje. Por ejemplo, si ha cambiado de contenido, podrá comparar `oldMessage.cleanContent` con `newMessage.cleanContent`.
 - `onmessageDestroy(message)`: Se ejecuta cuando se elimina un mensaje que el bot previamente haya recibido haya sido eliminado. **El mensaje es parcial**. No trates de hacer un `fetch()` porque la API te va a devolver HTTP 404.
 - `onMessageReactionAdd(reaction, user)`: Se ejecuta cuando un usuario (`user`) reacciona (`reaction`) a un mensaje (`reaction.message`).
 - `onMessageReactionDestroy(reaction, user)`: Se ejecuta cuando un usuario (`user`) elimina su reacción (`reaction`) de un mensaje (`reaction.message`).

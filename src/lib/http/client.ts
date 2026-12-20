@@ -1,5 +1,4 @@
 import axios, { AxiosInstance } from "axios";
-import { ServerJSONSchema } from "../server";
 import { SettingsJSONSchema } from "../settings";
 
 interface MemberKarmaJSON {
@@ -41,90 +40,6 @@ export default class Client {
     return response.data as MemberKarmaJSON;
   }
 
-  async listThreadChannels(guild: string): Promise<string[]> {
-    const response = await this.client.get(`/guilds/${guild}/channels/threadonly`);
-    if (response.status != 200) {
-      throw new Error(`${response.statusText}: ${response.data}`);
-    }
-    const data: { channels: string[] } = response.data;
-    return data.channels;
-  }
-
-  async addThreadChannel(guild: string, id: string): Promise<void> {
-    const payload = { id };
-    const response = await this.client.post(`/guilds/${guild}/channels/threadonly`, payload, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (response.status >= 300) {
-      throw new Error(`${response.statusText}: ${response.data}`);
-    }
-  }
-
-  async deleteThreadChannel(guild: string, id: string): Promise<void> {
-    const response = await this.client.delete(`/guilds/${guild}/channels/threadonly/${id}`);
-    if (response.status >= 300) {
-      throw new Error(`${response.statusText}: ${response.data}`);
-    }
-  }
-
-  async listTrustedRoles(guild: string): Promise<string[]> {
-    const response = await this.client.get(`/guilds/${guild}/roles/trusted`);
-    if (response.status != 200) {
-      throw new Error(`${response.statusText}: ${response.data}`);
-    }
-    const data: { channels: string[] } = response.data;
-    return data.channels;
-  }
-
-  async addTrustedRole(guild: string, id: string): Promise<void> {
-    const payload = { id };
-    const response = await this.client.post(`/guilds/${guild}/roles/trusted`, payload, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (response.status >= 300) {
-      throw new Error(`${response.statusText}: ${response.data}`);
-    }
-  }
-
-  async deleteTrustedRole(guild: string, id: string): Promise<void> {
-    const response = await this.client.delete(`/guilds/${guild}/roles/trusted/${id}`);
-    if (response.status >= 300) {
-      throw new Error(`${response.statusText}: ${response.data}`);
-    }
-  }
-
-  async listLinkChannels(guild: string): Promise<string[]> {
-    const response = await this.client.get(`/guilds/${guild}/channels/linkonly`);
-    if (response.status != 200) {
-      throw new Error(`${response.statusText}: ${response.data}`);
-    }
-    const data: { channels: string[] } = response.data;
-    return data.channels;
-  }
-
-  async addLinkChannel(guild: string, id: string): Promise<void> {
-    const payload = { id };
-    const response = await this.client.post(`/guilds/${guild}/channels/linkonly`, payload, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (response.status >= 300) {
-      throw new Error(`${response.statusText}: ${response.data}`);
-    }
-  }
-
-  async deleteLinkChannel(guild: string, id: string): Promise<void> {
-    const response = await this.client.delete(`/guilds/${guild}/channels/linkonly/${id}`);
-    if (response.status >= 300) {
-      throw new Error(`${response.statusText}: ${response.data}`);
-    }
-  }
-
   async setKarmaOffset(guild: string, member: string, offset: number): Promise<MemberKarmaJSON> {
     const payload = JSON.stringify({ offset });
     const response = await this.client.patch(`/guilds/${guild}/members/${member}/karma`, payload, {
@@ -138,18 +53,9 @@ export default class Client {
     return response.data as unknown as MemberKarmaJSON;
   }
 
-  async guilds(): Promise<Partial<ServerJSONSchema>[]> {
+  async guilds(): Promise<{ id: string; name: string }[]> {
     const response = await this.client.get("/guilds");
-    return response.data as Partial<ServerJSONSchema>[];
-  }
-
-  async guildInfo(id: string): Promise<ServerJSONSchema> {
-    const response = await this.client.get("/guilds/" + id);
-    if (response.status === 200) {
-      return response.data as ServerJSONSchema;
-    } else {
-      throw new Error(`${response.statusText}: ${response.data}`);
-    }
+    return response.data as { id: string; name: string }[];
   }
 
   async guildSettings(guildId: string): Promise<SettingsJSONSchema> {

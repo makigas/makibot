@@ -1,0 +1,9 @@
+{
+  "entry": [
+    "src/cmd/*.ts",
+    "src/hooks/*.ts",
+    "src/interactions/**/*.ts",
+    "spec/**/*.spec.ts"
+  ],
+  "project": ["src/**/*.ts", "spec/**/*.ts"]
+}

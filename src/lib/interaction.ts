@@ -87,10 +87,7 @@ export class InteractionManager {
   private messagemenus: Index<MessageContextMenuInteractionHandler>;
   private modalsubmits: Index<ModalInteractionHandler>;
 
-  constructor(
-    readonly root: string,
-    private readonly client: Makibot,
-  ) {
+  constructor(root: string, client: Makibot) {
     this.commands = loadInteractions(path.join(root, "commands"));
     this.usermenus = loadInteractions(path.join(root, "usermenus"));
     this.messagemenus = loadInteractions(path.join(root, "messagemenus"));

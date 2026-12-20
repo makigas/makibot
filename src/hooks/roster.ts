@@ -14,7 +14,7 @@ import Server from "../lib/server";
 import { dateIdentifier, userIdentifier } from "../lib/utils/format";
 import Makibot from "../Makibot";
 
-export const createJoinEvent = (member: GuildMember): MessageEmbedOptions => ({
+const createJoinEvent = (member: GuildMember): MessageEmbedOptions => ({
   color: 0xfeaf40,
   author: {
     name: "Nuevo miembro del servidor",
@@ -27,9 +27,7 @@ export const createJoinEvent = (member: GuildMember): MessageEmbedOptions => ({
   ].join("\n"),
 });
 
-export const createLeaveEvent = (
-  member: GuildMember | PartialGuildMember,
-): MessageEmbedOptions => ({
+const createLeaveEvent = (member: GuildMember | PartialGuildMember): MessageEmbedOptions => ({
   color: 0xdd3247,
   author: {
     name: "Abandono del servidor",
@@ -42,7 +40,7 @@ export const createLeaveEvent = (
   ].join("\n"),
 });
 
-export const createNicknameEvent = (
+const createNicknameEvent = (
   oldMember: PartialGuildMember | GuildMember,
   newMember: PartialGuildMember | GuildMember,
 ): MessageEmbedOptions => ({
@@ -103,7 +101,6 @@ async function findTimeout(
   const modEvent: ModEvent = {
     createdAt: timeoutEvent.createdAt,
     expiresAt: member.communicationDisabledUntil,
-    expired: false,
     guild: server.id,
     type: "TIMEOUT",
     target: member.id,
@@ -130,7 +127,6 @@ async function findLiftTimeout(
   }
   return {
     createdAt: new Date(),
-    expired: true,
     guild: member.guild.id,
     type: "UNTIMEOUT",
     mod: untimeoutEvent.executor.id,
@@ -151,7 +147,6 @@ async function findKick(
   }
   const modEvent: ModEvent = {
     createdAt: kickEvent.createdAt,
-    expired: false,
     guild: member.guild.id,
     type: "KICK",
     mod: kickEvent.executor.id,
@@ -173,7 +168,6 @@ async function findBan(server: Server, user: User): Promise<ModEvent | null> {
   }
   const modEvent: ModEvent = {
     createdAt: banEvent.createdAt,
-    expired: false,
     guild: server.id,
     type: "BAN",
     mod: banEvent.executor.id,
@@ -185,10 +179,7 @@ async function findBan(server: Server, user: User): Promise<ModEvent | null> {
   return modEvent;
 }
 
-async function handleTimeout(
-  prev: PartialGuildMember | GuildMember,
-  next: PartialGuildMember | GuildMember,
-): Promise<void> {
+async function handleTimeout(next: PartialGuildMember | GuildMember): Promise<void> {
   const server = new Server(next.guild);
   const repo = (next.client as Makibot).modrepo;
 
@@ -241,7 +232,7 @@ export default class RosterService implements Hook {
     if (
       oldMember.communicationDisabledUntilTimestamp != newMember.communicationDisabledUntilTimestamp
     ) {
-      promises.push(handleTimeout(oldMember, newMember));
+      promises.push(handleTimeout(newMember));
     }
 
     await Promise.all(promises);

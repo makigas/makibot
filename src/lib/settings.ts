@@ -53,12 +53,6 @@ export default class Settings {
     await this.tags.karmaTiers.set(newTiers);
   }
 
-  async removeTier(minLevel: number): Promise<void> {
-    const tiers = await this.karmaTiers();
-    const cleanTiers = tiers.filter((tier) => tier.minLevel != minLevel);
-    await this.tags.karmaTiers.set(cleanTiers);
-  }
-
   async setRoleCrewId(id: string): Promise<void> {
     await this.tags.crewRoleId.set(id);
   }

@@ -6,7 +6,6 @@ import Makibot from "../Makibot";
 function revertEvent(event: ModEvent): ModEvent {
   return {
     createdAt: new Date(),
-    expired: false,
     guild: event.guild,
     type: "UNTIMEOUT",
     mod: event.mod,

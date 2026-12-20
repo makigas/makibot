@@ -10,7 +10,6 @@ interface EventRow {
   reason?: string;
   created_at: string;
   expires_at?: string;
-  evicted: false;
 }
 
 /** The SQL code containing the definition of the moderation table. */
@@ -35,14 +34,8 @@ const INSERT_EVENT = `
   VALUES (?, ?, ?, ?, ?, datetime('now'), ?, false);
 `;
 
-const RETRIEVE_EVENT = `
-  SELECT created_at, evicted, expires_at, guild_id, mod_id, target_id, kind, id, reason
-  FROM events
-  WHERE id = ?
-`;
-
 const RETRIEVE_EXPIRED = `
-  SELECT created_at, evicted, expires_at, guild_id, mod_id, target_id, kind, id, reason
+  SELECT created_at, expires_at, guild_id, mod_id, target_id, kind, id, reason
   FROM events
   WHERE expires_at < datetime('now')
   AND kind in ('TIMEOUT')
@@ -71,9 +64,6 @@ export interface ModerationRepository {
   /** Save a moderation event, return the event number as callback. */
   persistEvent(event: ModEvent): Promise<ModEvent>;
 
-  /** Retrieve a moderation event by event number. */
-  retrieveEvent(id: number): Promise<ModEvent | null>;
-
   /** Retrieve events that are pending to be evicted. */
   retrieveExpired(): Promise<ModEvent[]>;
 
@@ -94,7 +84,6 @@ function rowToModEvent(row: EventRow): ModEvent {
   }
   return {
     createdAt: new Date(row.created_at),
-    expired: row.evicted,
     expiresAt: row.expires_at ? new Date(row.expires_at) : undefined,
     guild: row.guild_id,
     mod: row.mod_id,
@@ -124,15 +113,6 @@ class SqliteBaseModerationRepository implements ModerationRepository {
     const { id } = await this.db.get("select last_insert_rowid() as id");
     const persistedEvent = { ...event, id };
     return persistedEvent;
-  }
-
-  async retrieveEvent(id: number): Promise<ModEvent | null> {
-    const row: EventRow | undefined = await this.db.get(RETRIEVE_EVENT, [id]);
-    if (row) {
-      return rowToModEvent(row);
-    } else {
-      return null;
-    }
   }
 
   async retrieveExpired(): Promise<ModEvent[]> {

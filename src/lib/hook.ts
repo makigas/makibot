@@ -18,10 +18,6 @@ export interface Hook {
   name: string;
 
   onMessageCreate?: (message: Message) => Promise<void>;
-  onMessageUpdate?: (
-    oldMessage: Message | PartialMessage,
-    newMessage: Message | PartialMessage,
-  ) => Promise<void>;
   onMessageDestroy?: (message: Message | PartialMessage) => Promise<void>;
 
   onMessageReactionAdd?: (reaction: MessageReaction, user: User) => Promise<void>;
@@ -85,16 +81,12 @@ function requireAllHooks(client: Makibot, path: string): Hook[] {
 export class HookManager {
   private services: Hook[];
 
-  constructor(
-    path: string,
-    private client: Makibot,
-  ) {
+  constructor(path: string, client: Makibot) {
     this.services = requireAllHooks(client, path);
     logger.debug("[hooks] finished registering services");
 
     /* Register global entrypoints. */
     client.on("messageCreate", this.onMessageCreate.bind(this));
-    client.on("messageUpdate", this.onMessageUpdate.bind(this));
     client.on("messageDelete", this.onMessageDelete.bind(this));
     client.on("messageReactionAdd", this.onMessageReactionAdd.bind(this));
     client.on("messageReactionRemove", this.onMessageReactionRemove.bind(this));
@@ -123,21 +115,6 @@ export class HookManager {
         if (handler.onMessageCreate) {
           logger.debug(`[hooks] processing ${handler.name}(messageCreate)`);
           await handler.onMessageCreate(message);
-        }
-      }
-    }
-  }
-
-  async onMessageUpdate(
-    oldMessage: Message | PartialMessage,
-    newMessage: Message | PartialMessage,
-  ): Promise<void> {
-    if (isProcessableMessage(oldMessage) && isProcessableMessage(newMessage)) {
-      const handlers = this.filterServices("onMessageUpdate");
-      for (const handler of handlers) {
-        if (handler.onMessageUpdate) {
-          logger.debug(`[hooks] processing ${handler.name}(messageUpdate)`);
-          await handler.onMessageUpdate(oldMessage, newMessage);
         }
       }
     }

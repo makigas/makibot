@@ -5,7 +5,6 @@ import Makibot from "../../../Makibot";
 import Server from "../../server";
 import memberMiddleware from "./member";
 import providerMiddleware from "./provider";
-import trustedRoles from "./trusted";
 
 export interface MiddlewareLocals {
   guild: Guild;
@@ -27,13 +26,7 @@ export default function guildMiddleware(makibot: Makibot): express.Router {
     }
   });
 
-  /* Print information about the server. */
-  router.get("/", async (req, res) => {
-    res.json(await res.locals.server.toJSON());
-  });
-
   router.use("/members/:member", memberMiddleware(makibot));
-  router.use("/roles/trusted", trustedRoles());
   router.use("/provider/:tag", providerMiddleware(makibot));
 
   /* Print current settings for the server. */
