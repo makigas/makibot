@@ -227,9 +227,6 @@ importers:
       sqlite3:
         specifier: ^5.1.6
         version: 5.1.7(supports-color@7.2.0)
-      uws:
-        specifier: ^200.0.0
-        version: 200.0.0
       yargs:
         specifier: ^17.7.2
         version: 17.7.2
@@ -2442,9 +2439,6 @@ packages:
   utils-merge@1.0.1:
     resolution: {integrity: sha512-pMZTvIkT1d+TFGvDOqodOclx0QWkkgi6Tdoa8gC8ffGAAqz9pzPTZWAybbsHHoED/ztMtkv/VoYTYyShUn81hA==}
     engines: {node: '>= 0.4.0'}
-
-  uws@200.0.0:
-    resolution: {integrity: sha512-A2j/p+tJBHZ2MtRoMjVqXMzstpyiZkHcV+XzLQ021h63aqHt5P6l0QkR87L0OASvesjMG42Qo97uyEmPB98+3g==}
 
   v8-compile-cache-lib@3.0.1:
     resolution: {integrity: sha512-wa7YjyUGfNZngI/vtK0UHAN+lgDCxBPCylVXGp0zu59Fz5aiGtNXaq3DhIov063MorB+VfufLh3JlF2KdTK3xg==}
@@ -4906,8 +4900,6 @@ snapshots:
   util-deprecate@1.0.2: {}
 
   utils-merge@1.0.1: {}
-
-  uws@200.0.0: {}
 
   v8-compile-cache-lib@3.0.1: {}
 

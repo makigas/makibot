@@ -27,7 +27,6 @@
     "require-all": "^3.0.0",
     "sqlite": "^5.0.1",
     "sqlite3": "^5.1.6",
-    "uws": "^200.0.0",
     "yargs": "^17.7.2"
   },
   "description": "Discord bot for the makigas server",
