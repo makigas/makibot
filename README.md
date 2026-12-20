@@ -10,8 +10,8 @@
 ## Requirements
 
 - [Mise](https://mise.jdx.dev/) (recommended), which installs the project's
-  Node.js version automatically.
-- Node.js 20 when not using Mise.
+  Node.js and pnpm versions automatically.
+- Node.js 20 and pnpm 12.29.0 when using a manual setup.
 - A Discord application behaving as a bot.
 - A Discord server to put the bot in.
 
@@ -45,7 +45,7 @@ With Mise:
 - `mise run start`
 
 Run `mise tasks` to see the available build, test, lint and utility tasks.
-Without Mise, you can still use `npm ci` and `npm start` directly.
+Without Mise, you can still use `pnpm install --frozen-lockfile` and `pnpm start` directly.
 
 ## Contributing
 
