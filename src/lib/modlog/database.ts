@@ -10,7 +10,6 @@ interface EventRow {
   reason?: string;
   created_at: string;
   expires_at?: string;
-  evicted: false;
 }
 
 /** The SQL code containing the definition of the moderation table. */
@@ -36,7 +35,7 @@ const INSERT_EVENT = `
 `;
 
 const RETRIEVE_EXPIRED = `
-  SELECT created_at, evicted, expires_at, guild_id, mod_id, target_id, kind, id, reason
+  SELECT created_at, expires_at, guild_id, mod_id, target_id, kind, id, reason
   FROM events
   WHERE expires_at < datetime('now')
   AND kind in ('TIMEOUT')
@@ -85,7 +84,6 @@ function rowToModEvent(row: EventRow): ModEvent {
   }
   return {
     createdAt: new Date(row.created_at),
-    expired: row.evicted,
     expiresAt: row.expires_at ? new Date(row.expires_at) : undefined,
     guild: row.guild_id,
     mod: row.mod_id,

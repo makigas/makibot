@@ -29,7 +29,4 @@ export interface ModEvent {
 
   /** The datetime at which the action will expire, if ever. */
   expiresAt?: Date;
-
-  /** True if the expired action has already been handled. */
-  expired: boolean;
 }

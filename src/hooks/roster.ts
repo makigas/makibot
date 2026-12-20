@@ -103,7 +103,6 @@ async function findTimeout(
   const modEvent: ModEvent = {
     createdAt: timeoutEvent.createdAt,
     expiresAt: member.communicationDisabledUntil,
-    expired: false,
     guild: server.id,
     type: "TIMEOUT",
     target: member.id,
@@ -130,7 +129,6 @@ async function findLiftTimeout(
   }
   return {
     createdAt: new Date(),
-    expired: true,
     guild: member.guild.id,
     type: "UNTIMEOUT",
     mod: untimeoutEvent.executor.id,
@@ -151,7 +149,6 @@ async function findKick(
   }
   const modEvent: ModEvent = {
     createdAt: kickEvent.createdAt,
-    expired: false,
     guild: member.guild.id,
     type: "KICK",
     mod: kickEvent.executor.id,
@@ -173,7 +170,6 @@ async function findBan(server: Server, user: User): Promise<ModEvent | null> {
   }
   const modEvent: ModEvent = {
     createdAt: banEvent.createdAt,
-    expired: false,
     guild: server.id,
     type: "BAN",
     mod: banEvent.executor.id,
