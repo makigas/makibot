@@ -18,10 +18,6 @@ export interface Hook {
   name: string;
 
   onMessageCreate?: (message: Message) => Promise<void>;
-  onMessageUpdate?: (
-    oldMessage: Message | PartialMessage,
-    newMessage: Message | PartialMessage,
-  ) => Promise<void>;
   onMessageDestroy?: (message: Message | PartialMessage) => Promise<void>;
 
   onMessageReactionAdd?: (reaction: MessageReaction, user: User) => Promise<void>;
@@ -91,7 +87,6 @@ export class HookManager {
 
     /* Register global entrypoints. */
     client.on("messageCreate", this.onMessageCreate.bind(this));
-    client.on("messageUpdate", this.onMessageUpdate.bind(this));
     client.on("messageDelete", this.onMessageDelete.bind(this));
     client.on("messageReactionAdd", this.onMessageReactionAdd.bind(this));
     client.on("messageReactionRemove", this.onMessageReactionRemove.bind(this));
@@ -120,21 +115,6 @@ export class HookManager {
         if (handler.onMessageCreate) {
           logger.debug(`[hooks] processing ${handler.name}(messageCreate)`);
           await handler.onMessageCreate(message);
-        }
-      }
-    }
-  }
-
-  async onMessageUpdate(
-    oldMessage: Message | PartialMessage,
-    newMessage: Message | PartialMessage,
-  ): Promise<void> {
-    if (isProcessableMessage(oldMessage) && isProcessableMessage(newMessage)) {
-      const handlers = this.filterServices("onMessageUpdate");
-      for (const handler of handlers) {
-        if (handler.onMessageUpdate) {
-          logger.debug(`[hooks] processing ${handler.name}(messageUpdate)`);
-          await handler.onMessageUpdate(oldMessage, newMessage);
         }
       }
     }
