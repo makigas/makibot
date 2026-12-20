@@ -29,11 +29,11 @@ function coerceModules(module: MightBeModule): unknown {
  * @param path the path where the modules have to be loaded
  * @returns an array with all the required modules from this directory
  */
-export function requireAllModules<T>(path: string): unknown[] {
+export function requireAllModules(path: string): unknown[] {
   const required = requireAll({
     dirname: path,
     filter: /^([^.].*)\.[jt]s$/,
     resolve: coerceModules,
   });
-  return Object.values<T>(required);
+  return Object.values(required);
 }
