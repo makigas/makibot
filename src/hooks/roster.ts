@@ -14,7 +14,7 @@ import Server from "../lib/server";
 import { dateIdentifier, userIdentifier } from "../lib/utils/format";
 import Makibot from "../Makibot";
 
-export const createJoinEvent = (member: GuildMember): MessageEmbedOptions => ({
+const createJoinEvent = (member: GuildMember): MessageEmbedOptions => ({
   color: 0xfeaf40,
   author: {
     name: "Nuevo miembro del servidor",
@@ -27,9 +27,7 @@ export const createJoinEvent = (member: GuildMember): MessageEmbedOptions => ({
   ].join("\n"),
 });
 
-export const createLeaveEvent = (
-  member: GuildMember | PartialGuildMember,
-): MessageEmbedOptions => ({
+const createLeaveEvent = (member: GuildMember | PartialGuildMember): MessageEmbedOptions => ({
   color: 0xdd3247,
   author: {
     name: "Abandono del servidor",
@@ -42,7 +40,7 @@ export const createLeaveEvent = (
   ].join("\n"),
 });
 
-export const createNicknameEvent = (
+const createNicknameEvent = (
   oldMember: PartialGuildMember | GuildMember,
   newMember: PartialGuildMember | GuildMember,
 ): MessageEmbedOptions => ({
