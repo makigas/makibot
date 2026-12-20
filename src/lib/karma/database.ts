@@ -10,8 +10,9 @@ interface KarmaUndoActionParams {
   actorType: string;
 }
 
-interface KarmaCountParams {
-  kind?: string;
+interface KarmaTotalByKind {
+  kind: string;
+  points: number;
 }
 
 interface KarmaActionParams {
@@ -24,7 +25,8 @@ interface KarmaActionParams {
 }
 
 export interface KarmaDatabase {
-  count(target: Snowflake, settings?: KarmaCountParams): Promise<number>;
+  count(target: Snowflake): Promise<number>;
+  totalsByKind(target: Snowflake): Promise<KarmaTotalByKind[]>;
   undoAction(actor: KarmaUndoActionParams): Promise<void>;
   action(options: KarmaActionParams): Promise<void>;
 
@@ -97,14 +99,14 @@ class SqliteKarmaDatabase implements KarmaDatabase {
     }
   }
 
-  count(target: Snowflake, { kind }: KarmaCountParams = {}): Promise<number> {
-    let query = `SELECT SUM(points) AS score FROM karma WHERE target_id = ?`;
-    const params: [number | string] = [target];
-    if (kind) {
-      query += ` AND kind = ?`;
-      params.push(kind);
-    }
-    return this.db.get(query, params).then(({ score }) => score || 0);
+  count(target: Snowflake): Promise<number> {
+    const query = "SELECT COALESCE(SUM(points), 0) AS score FROM karma WHERE target_id = ?";
+    return this.db.get(query, target).then(({ score }) => score);
+  }
+
+  totalsByKind(target: Snowflake): Promise<KarmaTotalByKind[]> {
+    const query = "SELECT kind, SUM(points) AS points FROM karma WHERE target_id = ? GROUP BY kind";
+    return this.db.all<KarmaTotalByKind[]>(query, target);
   }
 
   async undoAction({

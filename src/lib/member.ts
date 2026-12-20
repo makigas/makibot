@@ -63,17 +63,9 @@ export default class Member {
   }
 
   async getKarma(): Promise<KarmaStats> {
-    const results = await Promise.all([
-      this.client.karma.count(this.id),
-      this.client.karma.count(this.id, { kind: "message" }),
-      this.client.karma.count(this.id, { kind: "upvote" }),
-      this.client.karma.count(this.id, { kind: "downvote" }),
-      this.client.karma.count(this.id, { kind: "star" }),
-      this.client.karma.count(this.id, { kind: "heart" }),
-      this.client.karma.count(this.id, { kind: "loots" }),
-      this.client.karma.count(this.id, { kind: "wave" }),
-    ]);
-    const [total, messages, upvotes, downvotes, stars, hearts, loots, waves] = results;
+    const totals = await this.client.karma.totalsByKind(this.id);
+    const byKind = new Map(totals.map(({ kind, points }) => [kind, points]));
+    const total = totals.reduce((sum, { points }) => sum + points, 0);
     const offset = await this.tagbag.tag("karma:offset").get(0);
     const level = await this.tagbag.tag("karma:level").get(0);
     const version = await this.tagbag.tag("karma:ver").get<string>("v1");
@@ -87,16 +79,16 @@ export default class Member {
     }
 
     return {
-      downvotes,
-      hearts,
+      downvotes: byKind.get("downvote") ?? 0,
+      hearts: byKind.get("heart") ?? 0,
       level,
-      messages,
+      messages: byKind.get("message") ?? 0,
       offset,
       points,
-      stars,
-      upvotes,
-      waves,
-      loots,
+      stars: byKind.get("star") ?? 0,
+      upvotes: byKind.get("upvote") ?? 0,
+      waves: byKind.get("wave") ?? 0,
+      loots: byKind.get("loots") ?? 0,
       total,
     };
   }
