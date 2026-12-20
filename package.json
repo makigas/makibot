@@ -26,7 +26,7 @@
     "log4js": "^6.9.1",
     "require-all": "^3.0.0",
     "sqlite": "^5.0.1",
-    "sqlite3": "^5.1.6",
+    "sqlite3": "^6.0.1",
     "uws": "^200.0.0",
     "yargs": "^17.7.2"
   },
@@ -43,7 +43,7 @@
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-prettier": "^5.2.1",
     "prettier": "^3.3.3",
-    "rimraf": "^6.0.1",
+    "rimraf": "^6.1.5",
     "standard-version": "^9.5.0",
     "ts-node": "^10.8.2",
     "typescript": "^5.5.4",
