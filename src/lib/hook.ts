@@ -85,10 +85,7 @@ function requireAllHooks(client: Makibot, path: string): Hook[] {
 export class HookManager {
   private services: Hook[];
 
-  constructor(
-    path: string,
-    private client: Makibot,
-  ) {
+  constructor(path: string, client: Makibot) {
     this.services = requireAllHooks(client, path);
     logger.debug("[hooks] finished registering services");
 
