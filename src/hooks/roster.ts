@@ -179,10 +179,7 @@ async function findBan(server: Server, user: User): Promise<ModEvent | null> {
   return modEvent;
 }
 
-async function handleTimeout(
-  prev: PartialGuildMember | GuildMember,
-  next: PartialGuildMember | GuildMember,
-): Promise<void> {
+async function handleTimeout(next: PartialGuildMember | GuildMember): Promise<void> {
   const server = new Server(next.guild);
   const repo = (next.client as Makibot).modrepo;
 
@@ -235,7 +232,7 @@ export default class RosterService implements Hook {
     if (
       oldMember.communicationDisabledUntilTimestamp != newMember.communicationDisabledUntilTimestamp
     ) {
-      promises.push(handleTimeout(oldMember, newMember));
+      promises.push(handleTimeout(newMember));
     }
 
     await Promise.all(promises);
