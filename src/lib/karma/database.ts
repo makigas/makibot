@@ -12,7 +12,6 @@ interface KarmaUndoActionParams {
 
 interface KarmaCountParams {
   kind?: string;
-  seconds?: number;
 }
 
 interface KarmaActionParams {
@@ -98,16 +97,12 @@ class SqliteKarmaDatabase implements KarmaDatabase {
     }
   }
 
-  count(target: Snowflake, { kind, seconds }: KarmaCountParams = {}): Promise<number> {
+  count(target: Snowflake, { kind }: KarmaCountParams = {}): Promise<number> {
     let query = `SELECT SUM(points) AS score FROM karma WHERE target_id = ?`;
     const params: [number | string] = [target];
     if (kind) {
       query += ` AND kind = ?`;
       params.push(kind);
-    }
-    if (seconds && Number.isInteger(seconds)) {
-      query += ` AND datetime >= DATETIME('now', ?)`;
-      params.push(`-${seconds} seconds`);
     }
     return this.db.get(query, params).then(({ score }) => score || 0);
   }
