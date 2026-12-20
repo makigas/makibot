@@ -194,9 +194,6 @@ importers:
       '@sentry/node':
         specifier: ^10.63.0
         version: 10.63.0(@opentelemetry/core@2.9.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)
-      async-lock:
-        specifier: ^1.4.1
-        version: 1.4.1
       axios:
         specifier: ^1.6.0
         version: 1.7.7(debug@4.4.3(supports-color@7.2.0))
@@ -234,9 +231,6 @@ importers:
       '@eslint/js':
         specifier: ^9.10.0
         version: 9.10.0
-      '@types/async-lock':
-        specifier: ^1.4.2
-        version: 1.4.2
       '@types/eslint__js':
         specifier: ^8.42.3
         version: 8.42.3
@@ -781,9 +775,6 @@ packages:
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
 
-  '@types/async-lock@1.4.2':
-    resolution: {integrity: sha512-HlZ6Dcr205BmNhwkdXqrg2vkFMN2PluI7Lgr8In3B3wE5PiQHhjRqtW/lGdVU9gw+sM0JcIDx2AN+cW8oSWIcw==}
-
   '@types/body-parser@1.19.5':
     resolution: {integrity: sha512-fB3Zu92ucau0iQ0JMCFQE7b/dv8Ot07NI3KaZIkIUNXq82k4eBAqUaneXfleGY9JWskeS9y+u0nXMyspcuQrCg==}
 
@@ -1002,9 +993,6 @@ packages:
   astring@1.9.0:
     resolution: {integrity: sha512-LElXdjswlqjWrPpJFg1Fx4wpkOCxj1TDHlSV4PlaRxHGWko024xICaa97ZkMfs6DRKlCguiAI+rbXv5GWwXIkg==}
     hasBin: true
-
-  async-lock@1.4.1:
-    resolution: {integrity: sha512-Az2ZTpuytrtqENulXwO3GGv1Bztugx6TT37NIo7imr/Qo0gsYiGtSdBa2B6fsXhTpVZDNfu1Qn3pk531e3q+nQ==}
 
   asynckit@0.4.0:
     resolution: {integrity: sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==}
@@ -3285,8 +3273,6 @@ snapshots:
       tslib: 2.7.0
     optional: true
 
-  '@types/async-lock@1.4.2': {}
-
   '@types/body-parser@1.19.5':
     dependencies:
       '@types/connect': 3.4.38
@@ -3536,8 +3522,6 @@ snapshots:
   arrify@1.0.1: {}
 
   astring@1.9.0: {}
-
-  async-lock@1.4.1: {}
 
   asynckit@0.4.0: {}
 

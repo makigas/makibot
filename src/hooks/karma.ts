@@ -14,7 +14,6 @@ import Member from "../lib/member";
 import { createToast } from "../lib/response";
 import Server from "../lib/server";
 import Makibot from "../Makibot";
-import AsyncLock from "async-lock";
 import logger from "../lib/logger";
 
 function isTextChannel(channel: TextBasedChannel): channel is TextChannel {
@@ -52,35 +51,28 @@ interface PendingLevelCheck {
 export default class KarmaService implements Hook {
   name = "karma";
 
-  private pending: Map<string, PendingLevelCheck>;
-  private lock: AsyncLock;
+  private pending = new Map<string, PendingLevelCheck>();
 
   constructor(private bot: Makibot) {
-    this.pending = new Map();
-    this.lock = new AsyncLock();
     setInterval(() => this.doLevelCheck(), 5000);
   }
 
   private deferLevelCheck(member: GuildMember, channel: TextChannel) {
-    this.lock
-      .acquire("check", async () => {
-        logger.trace("[karma] defering level check for " + member.id);
-        this.pending.set(member.id, { member, channel });
-      })
-      .then(() => {});
+    logger.trace("[karma] deferring level check for " + member.id);
+    this.pending.set(member.id, { member, channel });
   }
 
   private doLevelCheck() {
     logger.trace("[karma] checking levels...");
-    this.lock
-      .acquire("check", async () => {
-        for (const pending of this.pending.values()) {
-          logger.trace("[karma] checking levels for " + pending.member.id);
-          this.assertLevel(pending.member, pending.channel);
-        }
-        this.pending.clear();
-      })
-      .then(() => {});
+    const pending = this.pending;
+    this.pending = new Map();
+
+    for (const { member, channel } of pending.values()) {
+      logger.trace("[karma] checking levels for " + member.id);
+      this.assertLevel(member, channel).catch((error) => {
+        logger.error("[karma] failed to check level for " + member.id, error);
+      });
+    }
   }
 
   /* Made as a getter so that we can defer accessing the karma db until the very last moment. */

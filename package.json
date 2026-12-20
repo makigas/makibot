@@ -16,7 +16,6 @@
     "@discordjs/builders": "^0.16.0",
     "@discordjs/rest": "^0.4.1",
     "@sentry/node": "^10.63.0",
-    "async-lock": "^1.4.1",
     "axios": "^1.6.0",
     "big-integer": "^1.6.51",
     "discord-api-types": "^0.33.5",
@@ -32,7 +31,6 @@
   "description": "Discord bot for the makigas server",
   "devDependencies": {
     "@eslint/js": "^9.10.0",
-    "@types/async-lock": "^1.4.2",
     "@types/eslint__js": "^8.42.3",
     "@types/express": "^4.17.20",
     "@types/node": "^20.14.8",
