@@ -1,21 +1,22 @@
 [tools]
 node = "20"
+pnpm = "12.29.0"
 
 [tasks.install]
 description = "Install dependencies from the lockfile"
-run = "npm ci"
+run = "pnpm install --frozen-lockfile"
 
 [tasks.build]
 description = "Compile the TypeScript sources"
-run = "npm run build"
+run = "pnpm run build"
 
 [tasks.test]
 description = "Run the test suite"
-run = "npm test"
+run = "pnpm test"
 
 [tasks.lint]
 description = "Lint the TypeScript sources"
-run = "npm run lint"
+run = "pnpm run lint"
 
 [tasks.check]
 description = "Run all CI checks"
@@ -23,12 +24,12 @@ depends = ["build", "lint", "test"]
 
 [tasks.start]
 description = "Start makibot in development mode"
-run = "npm start"
+run = "pnpm start"
 
 [tasks.makibotctl]
 description = "Run the makibot control CLI"
-run = "npm run makibotctl"
+run = "pnpm run makibotctl"
 
 [tasks.clean]
 description = "Remove generated artifacts"
-run = "npm run clean"
+run = "pnpm run clean"

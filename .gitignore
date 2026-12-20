@@ -1,5 +1,6 @@
 # you know
 node_modules/
+.pnpm-store/
 
 # compiled stuff
 dist/

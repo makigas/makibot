@@ -71,6 +71,7 @@
     "type": "git",
     "url": "git+https://github.com/makigas/makibot.git"
   },
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "build": "tsc",
     "clean": "rimraf makigas-makibot*.tgz dist",
