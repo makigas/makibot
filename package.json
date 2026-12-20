@@ -41,6 +41,7 @@
     "eslint": "^9.10.0",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-prettier": "^5.2.1",
+    "knip": "^6.57.0",
     "prettier": "^3.3.3",
     "rimraf": "^6.0.1",
     "standard-version": "^9.5.0",
@@ -78,7 +79,8 @@
     "makibotctl": "ts-node -r dotenv/config src/cmd/makibotctl",
     "lint": "eslint \"src/**/*.ts\"",
     "test": "node --test -r ts-node/register spec/**/*.spec.ts",
-    "release": "standard-version"
+    "release": "standard-version",
+    "knip": "knip"
   },
   "standard-version": {
     "types": [
