@@ -3,7 +3,6 @@ import {
   GuildAuditLogsEntry,
   GuildAuditLogsResolvable,
   Role,
-  Snowflake,
   UserResolvable,
   WebhookClient,
   WebhookMessageOptions,
@@ -11,14 +10,7 @@ import {
 import Makibot from "../Makibot";
 import Member from "./member";
 import Settings from "./settings";
-import Tag from "./tag";
 import TagBag from "./tagbag";
-
-export type ServerJSONSchema = {
-  id: string;
-  name: string;
-  icon: string | null;
-};
 
 type ModlogType = "default" | "delete" | "public";
 
@@ -40,14 +32,6 @@ export default class Server {
 
   get id(): string {
     return this.guild.id;
-  }
-
-  async toJSON(): Promise<ServerJSONSchema> {
-    return {
-      id: this.guild.id,
-      name: this.guild.name,
-      icon: this.guild.iconURL(),
-    };
   }
 
   async sendToModlog(kind: ModlogType, payload: WebhookMessageOptions): Promise<void> {
@@ -104,40 +88,5 @@ export default class Server {
     } catch {
       return null;
     }
-  }
-
-  private get trustedRoles(): Tag {
-    return this.tagbag.tag("trustedroles");
-  }
-
-  /**
-   * Returns the list of trusted (and safe) roles in this server.
-   * @returns the list of roles currently in the list of trusted roles
-   */
-  getTrustedRoles(): Promise<Snowflake[]> {
-    return this.trustedRoles.get([]);
-  }
-
-  /**
-   * Add a trusted role into the list, unless it was already present.
-   * @param id the id of the role to be added to the trusted list system.
-   */
-  async addTrustedRole(id: Snowflake): Promise<void> {
-    const old = await this.getTrustedRoles();
-    if (!old.includes(id)) {
-      const next = [...old, id];
-      await this.trustedRoles.set(next);
-    }
-  }
-
-  /**
-   * Delete a trusted role previously present in the trusted role list.
-   * @param id the id of role to be removed from the trusted list system.
-   */
-  async deleteTrustedRole(id: Snowflake): Promise<void> {
-    const old = await this.getTrustedRoles();
-    console.log(`Quitamos ${id} de ${old}`);
-    const next = old.filter((rid) => String(rid) !== String(id));
-    await this.trustedRoles.set(next);
   }
 }
