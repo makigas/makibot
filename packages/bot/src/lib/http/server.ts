@@ -1,5 +1,7 @@
 import express from "express";
 import Makibot from "../../Makibot";
+import type { CommandDeployment } from "../command-deployment";
+import commandRoutes from "./commands";
 
 import guildMiddleware from "./middlewares/guild";
 
@@ -8,7 +10,11 @@ import guildMiddleware from "./middlewares/guild";
  * to be consumed by the monitoring services. Keep the memory footprint of the
  * endpoints simple and cool.
  */
-export default function serverFactory(makibot: Makibot): express.Express {
+export default function serverFactory(
+  makibot: Makibot,
+  commandDeployment: CommandDeployment,
+  operatorToken: string | undefined,
+): express.Express {
   const app = express();
 
   app.use(express.json());
@@ -39,6 +45,7 @@ export default function serverFactory(makibot: Makibot): express.Express {
   });
 
   app.use("/guilds/:guild", guildMiddleware(makibot));
+  app.use("/commands", commandRoutes(commandDeployment, operatorToken));
 
   return app;
 }

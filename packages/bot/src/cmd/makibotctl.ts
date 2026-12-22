@@ -1,14 +1,5 @@
-import { REST } from "@discordjs/rest";
-import { RESTGetAPIApplicationGuildCommandsResult, Routes } from "discord-api-types/v9";
-import path from "path";
 import * as yargs from "yargs";
 import Client from "../lib/http/client";
-import {
-  CommandInteractionHandler,
-  MessageContextMenuInteractionHandler,
-  UserContextMenuInteractionHandler,
-} from "../lib/interaction";
-import { requireAllModules } from "../lib/utils/loader";
 import logger from "../lib/logger";
 
 const client = new Client();
@@ -40,68 +31,15 @@ makibotctl.command(
 
 makibotctl.command<{ app: string; local?: string }>(
   "deploy-commands <app> [local]",
-  "deploy global commands for this application",
-  () => ({}),
-  (argv) => {
-    if (!process.env.BOT_TOKEN) {
-      console.error("Please, provide the bot token in the BOT_TOKEN env variable");
-      process.exit(1);
-    }
-
-    /* Compose the payloads for commands and menus. */
-    const commandsDir = path.join(__dirname, "../interactions/commands");
-    const messageMenusDir = path.join(__dirname, "../interactions/messagemenus");
-    const userMenusDir = path.join(__dirname, "../interactions/usermenus");
-
-    const commandPayloads = requireAllModules(commandsDir).map((HandlerClass) => {
-      if (typeof HandlerClass == "function") {
-        const handler = new (HandlerClass as {
-          new (): CommandInteractionHandler;
-        })();
-        return handler.build().toJSON();
-      }
-    });
-    const usermenuPayloads = requireAllModules(userMenusDir).map((HandlerClass) => {
-      if (typeof HandlerClass == "function") {
-        const handler = new (HandlerClass as {
-          new (): UserContextMenuInteractionHandler;
-        })();
-        return handler.build().toJSON();
-      }
-    });
-    const messagemenuPayloads = requireAllModules(messageMenusDir).map((HandlerClass) => {
-      if (typeof HandlerClass == "function") {
-        const handler = new (HandlerClass as {
-          new (): MessageContextMenuInteractionHandler;
-        })();
-        return handler.build().toJSON();
-      }
-    });
-    const payloads = [...commandPayloads, ...usermenuPayloads, ...messagemenuPayloads];
-
-    /* Send the payloads. */
-    const restClient = new REST({ version: "9" });
-    restClient.setToken(process.env.BOT_TOKEN);
-    if (argv.local) {
-      restClient
-        .put(Routes.applicationGuildCommands(argv.app, argv.local), { body: payloads })
-        .then(() => {
-          console.log("Done");
-          process.exit(0);
-        })
-        .catch(() => {
-          process.exit(1);
-        });
-    } else {
-      restClient
-        .put(Routes.applicationCommands(argv.app), { body: payloads })
-        .then(() => {
-          console.log("Done");
-          process.exit(0);
-        })
-        .catch(() => {
-          process.exit(1);
-        });
+  "deploy commands globally or to a specific guild",
+  (args) => args.positional("app", { type: "string" }).positional("local", { type: "string" }),
+  async (argv) => {
+    try {
+      await client.deployCommands(argv.app, argv.local);
+      console.log("Done");
+    } catch (error) {
+      console.error(String(error));
+      process.exitCode = 1;
     }
   },
 );
@@ -109,22 +47,14 @@ makibotctl.command<{ app: string; local?: string }>(
 makibotctl.command<{ app: string; local: string }>(
   "clean-local-commands <app> <local>",
   "Remove deployed commands for a local guild",
-  () => ({}),
+  (args) => args.positional("app", { type: "string" }).positional("local", { type: "string" }),
   async (argv) => {
-    if (!process.env.BOT_TOKEN) {
-      console.error("Please, provide the bot token in the BOT_TOKEN env variable");
-      process.exit(1);
-    }
-
-    const restClient = new REST({ version: "9" });
-    restClient.setToken(process.env.BOT_TOKEN);
-
-    /* Fetch the commands. */
-    const url = Routes.applicationGuildCommands(argv.app, argv.local);
-    const response = (await restClient.get(url)) as RESTGetAPIApplicationGuildCommandsResult;
-    for (const command of response) {
-      console.log(`Deleting local command ${command.name}`);
-      await restClient.delete(Routes.applicationGuildCommand(argv.app, argv.local, command.id));
+    try {
+      await client.cleanLocalCommands(argv.app, argv.local);
+      console.log("Done");
+    } catch (error) {
+      console.error(String(error));
+      process.exitCode = 1;
     }
   },
 );

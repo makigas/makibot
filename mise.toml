@@ -18,9 +18,13 @@ run = "pnpm test"
 description = "Lint the TypeScript sources"
 run = "pnpm run lint"
 
+[tasks.format-check]
+description = "Check formatting across the workspace"
+run = "pnpm run format:check"
+
 [tasks.check]
 description = "Run all CI checks"
-depends = ["build", "lint", "test"]
+depends = ["build", "lint", "format-check", "test"]
 
 [tasks.start]
 description = "Start makibot in development mode"

@@ -27,6 +27,9 @@ RUN apk add --virtual build-deps --no-cache --update python3 build-base && \
     rm -rf /tmp/pnpm-store && \
     apk del build-deps
 
+# Run from the package so the database loader can find its SQL schemas.
+WORKDIR /makibot/packages/bot
+
 # Set entrypoint
 ENTRYPOINT ["dumb-init", "--"]
 CMD ["node", "dist/cmd/makibotd.js"]
