@@ -1,6 +1,6 @@
-.env
-.env.example
-.vscode
-dist
-node_modules
-.pnpm-store
+**/.env
+**/.env.example
+**/.vscode
+**/dist
+**/node_modules
+**/.pnpm-store

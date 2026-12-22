@@ -47,6 +47,9 @@ With Mise:
 Run `mise tasks` to see the available build, test, lint and utility tasks.
 Without Mise, you can still use `pnpm install --frozen-lockfile` and `pnpm start` directly.
 
+The bot lives in `packages/bot`. Run the commands above from the repository root
+and keep your local `.env` there.
+
 ## Contributing
 
 Have an idea? Found a bug? This is an open source project, so you are free to contribute or provide knowledge if you want. See CONTRIBUTING.md for details, but here is the excerpt:
