@@ -4,6 +4,7 @@ import "../instrument";
 
 import * as Sentry from "@sentry/node";
 import Makibot from "../Makibot";
+import { CommandDeployment } from "../lib/command-deployment";
 import serverFactory from "../lib/http/server";
 import logger from "../lib/logger";
 import { getDatabase, getKarmaDatabase } from "../settings";
@@ -19,7 +20,8 @@ logger.info("88  88  88 88   88 88 `88.   .88.   88   8D `8b  d8'    88    ");
 logger.info("YP  YP  YP YP   YP YP   YD Y888888P Y8888P'  `Y88P'     YP    ");
 logger.info("");
 
-if (!process.env.BOT_TOKEN) {
+const botToken = process.env.BOT_TOKEN;
+if (!botToken) {
   logger.error("Missing BOT_TOKEN environment variable. Please setup!");
   process.exit(1);
 }
@@ -61,7 +63,11 @@ makibotFactory().then(async (makibot) => {
   Sentry.logger.info("Makibot connected to Discord");
   Sentry.metrics.count("makibot.lifecycle.connected", 1);
 
-  const server = serverFactory(makibot);
+  const server = serverFactory(
+    makibot,
+    new CommandDeployment(botToken),
+    process.env.MAKIBOT_OPERATOR_TOKEN,
+  );
   const service = server.listen(8080, "0.0.0.0");
 
   function kill(): void {

@@ -20,6 +20,40 @@ export default class Client {
     });
   }
 
+  async deployCommands(application: string, guild?: string): Promise<void> {
+    await this.commandRequest("deploy", application, guild);
+  }
+
+  async cleanLocalCommands(application: string, guild: string): Promise<void> {
+    await this.commandRequest("clean-local", application, guild);
+  }
+
+  private async commandRequest(
+    action: "deploy" | "clean-local",
+    application: string,
+    guild?: string,
+  ): Promise<void> {
+    const token = process.env.MAKIBOT_OPERATOR_TOKEN;
+    if (!token) {
+      throw new Error("Missing MAKIBOT_OPERATOR_TOKEN");
+    }
+    try {
+      await this.client.post(
+        `/commands/${action}`,
+        { application, guild },
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        const status = error.response?.status;
+        throw new Error(
+          status ? `Command request failed (HTTP ${status})` : "Cannot reach Makibot",
+        );
+      }
+      throw error;
+    }
+  }
+
   async healthcheck(): Promise<boolean> {
     try {
       const response = await this.client.get("/healthcheck");

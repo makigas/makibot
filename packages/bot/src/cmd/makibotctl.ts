@@ -1,6 +1,5 @@
 import * as yargs from "yargs";
 import Client from "../lib/http/client";
-import { CommandDeployment } from "../lib/command-deployment";
 import logger from "../lib/logger";
 
 const client = new Client();
@@ -32,37 +31,31 @@ makibotctl.command(
 
 makibotctl.command<{ app: string; local?: string }>(
   "deploy-commands <app> [local]",
-  "deploy global commands for this application",
-  () => ({}),
-  (argv) => {
-    if (!process.env.BOT_TOKEN) {
-      console.error("Please, provide the bot token in the BOT_TOKEN env variable");
-      process.exit(1);
+  "deploy commands globally or to a specific guild",
+  (args) => args.positional("app", { type: "string" }).positional("local", { type: "string" }),
+  async (argv) => {
+    try {
+      await client.deployCommands(argv.app, argv.local);
+      console.log("Done");
+    } catch (error) {
+      console.error(String(error));
+      process.exitCode = 1;
     }
-
-    new CommandDeployment(process.env.BOT_TOKEN)
-      .deploy(argv.app, argv.local)
-      .then(() => {
-        console.log("Done");
-        process.exit(0);
-      })
-      .catch(() => {
-        process.exit(1);
-      });
   },
 );
 
 makibotctl.command<{ app: string; local: string }>(
   "clean-local-commands <app> <local>",
   "Remove deployed commands for a local guild",
-  () => ({}),
+  (args) => args.positional("app", { type: "string" }).positional("local", { type: "string" }),
   async (argv) => {
-    if (!process.env.BOT_TOKEN) {
-      console.error("Please, provide the bot token in the BOT_TOKEN env variable");
-      process.exit(1);
+    try {
+      await client.cleanLocalCommands(argv.app, argv.local);
+      console.log("Done");
+    } catch (error) {
+      console.error(String(error));
+      process.exitCode = 1;
     }
-
-    await new CommandDeployment(process.env.BOT_TOKEN).cleanLocal(argv.app, argv.local);
   },
 );
 

@@ -50,6 +50,11 @@ Without Mise, you can still use `pnpm install --frozen-lockfile` and `pnpm start
 The bot lives in `packages/bot`. Run the commands above from the repository root
 and keep your local `.env` there.
 
+To register Discord commands, run `pnpm run makibotctl deploy-commands <app> [local]`
+with the daemon running. Use `pnpm run makibotctl clean-local-commands <app> <local>`
+to clear a guild's commands. Set the same `MAKIBOT_OPERATOR_TOKEN` in the daemon and
+CLI environments to enable these operations. Only the daemon needs `BOT_TOKEN`.
+
 ## Contributing
 
 Have an idea? Found a bug? This is an open source project, so you are free to contribute or provide knowledge if you want. See CONTRIBUTING.md for details, but here is the excerpt:
